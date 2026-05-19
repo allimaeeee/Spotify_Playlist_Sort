@@ -1,32 +1,27 @@
-# Spotify Playlist Auto-Sorter
+**K-Means Clustering Spotify Playlist Sorter**
 
-A playlist organization tool that automatically analyzes and sorts your Spotify playlists into smaller, cohesive sub-playlists based on audio characteristics using K-means clustering.
+This program creates the optimal number of playlists automatically by using silhouette analysis to determine the best number of playlists. When the playlists have been made by assessing musical similarity (musical features courtesy of Reccobeats API) using k-means clustering, the playlists' names will be generated based on their top three characteristic features, and their descriptions will include feature breakdowns with proportions. 
 
-## Features
+Spotify API is used to access the playlist you want to sort and to add new generated playlists to your library.
 
-- **Automatic Optimal Clustering**: Uses silhouette analysis to determine the best number of playlists
-- **Smart Playlist Naming**: Names playlists based on their top 3 characteristic features
-- **Detailed Descriptions**: Each playlist includes feature breakdowns with proportions
-- **Batch Processing**: Handles large playlists efficiently with Reccobeats API integration
-- **Visualization**: Generates elbow plots and silhouette scores to show clustering quality
-- **Spotify Integration**: Automatically creates playlists directly in your Spotify account
+Tips for Best Results:
+1. Playlist Size: Works best with 50-500 tracks
+2. Diverse Music: Playlists with many different genres/vibes create better clusters
+3. Custom Numbers: Experiment with different cluster counts (can change max # of playlists in playlistsort.py)
+4. Combine & Refine: Merge similar playlists or re-cluster subsets
 
-##  Prerequisites
+To run:
 
-- Python 3.8 or higher
-- Spotify Developer account
-- Active Spotify Premium or Free account
+1. Clone or download this repository
 
-##  Installation
+2. Install required packages/use requirements file:
 
-1. **Clone or download this repository**
-
-2. **Install required packages:**
 ```bash
 pip install spotipy pandas numpy scikit-learn matplotlib tqdm requests --break-system-packages
 ```
 
-Or use the requirements file:
+or 
+
 ```bash
 pip install -r requirements.txt --break-system-packages
 ```
@@ -46,7 +41,7 @@ pip install -r requirements.txt --break-system-packages
 
 ### 2. Configure Credentials
 
-**Option A: Create a config file (recommended)**
+**Option A: Create a config file**
 
 Create a file named `config.py` in the project directory:
 
@@ -105,7 +100,7 @@ python playlistsort.py
 
 ## How It Works
 
-### 1. Feature Extraction
+**1. Feature Extraction**
 - Retrieves all tracks from your playlist
 - Fetches audio features from Reccobeats API for each track:
   - **Tempo**: Speed in BPM
@@ -120,13 +115,13 @@ python playlistsort.py
   - **Instrumentalness**: Vocal vs. instrumental (0-1)
   - **Liveness**: Live recording likelihood (0-1)
 
-### 2. Clustering Analysis
+**2. Clustering Analysis**
 - Standardizes all features using StandardScaler
 - Tests 2-20 cluster configurations
 - Calculates silhouette scores for each
 - Recommends optimal number based on highest score
 
-### 3. Playlist Generation
+**3. Playlist Generation**
 - Groups tracks into clusters
 - Analyzes each cluster's characteristics:
   - Calculates average values for all features
@@ -135,20 +130,20 @@ python playlistsort.py
 - Creates descriptive playlist names
 - Generates detailed descriptions with feature proportions
 
-### 4. Spotify Integration
+**4. Spotify Integration**
 - Creates private playlists in your account
 - Adds tracks in batches of 100 (Spotify's limit)
 - Includes metadata and descriptions
 
-## 📊 Output Files
+## Output Files:
 
 The script generates several files:
 
-- **sorted_tracks.csv**: All tracks with their features and assigned cluster
-- **created_playlists.csv**: Summary of created playlists with URLs
-- **Console Output**: Real-time progress and playlist characteristics
+- sorted_tracks.csv: All tracks with their features and assigned cluster
+- created_playlists.csv: Summary of created playlists with URLs
+- Console Output: Real-time progress and playlist characteristics
 
-## Feature Categories
+## Feature Categories:
 
 | Feature | Categories |
 |---------|-----------|
@@ -164,43 +159,24 @@ The script generates several files:
 | **Instrumentalness** | Sing-along (<0.5), Instrumental (>0.5) |
 | **Liveness** | Studio (<0.8), Live (>0.8) |
 
-## Troubleshooting
+## Common issues:
 
-### Common Issues
-
-**"HTTP 401 Unauthorized"**
+"HTTP 401 Unauthorized"
 - Your access token expired
 - Delete the `.cache` file and run again
 - Re-authenticate when prompted
 
-**"HTTP 429 Too Many Requests"**
-- Spotify API rate limit reached
-- Wait a few minutes and try again
-- The script includes delays to minimize this
-
-**"KeyError: 'id'" or track-related errors**
+"KeyError: 'id'" or track-related errors
 - Some tracks may not be available in Reccobeats
 - The script automatically skips unavailable tracks
 - Check the console for "Warning: Skipped X invalid IDs"
 
-**Few or no tracks in playlists**
+Few or no tracks in playlists
 - Reccobeats may not have data for all tracks
 - Try with a different playlist
 - Check that tracks are available on Spotify
 
-**"No module named 'config'"**
-- Either create a `config.py` file with your credentials
-- Or enter credentials manually when prompted
-
-### Debug Mode
-
-The script includes debug output showing:
-- DataFrame structure and sample IDs
-- Cluster characteristics
-- Invalid track IDs
-- Playlist creation progress
-
-## Project Structure
+## Project Structure:
 
 ```
 playlist-sorter/
@@ -213,48 +189,13 @@ playlist-sorter/
 └── created_playlists.csv    # Output: playlist metadata
 ```
 
-## Configuration Options
+## Credits:
 
-You can modify these in `playlistsort.py`:
+- Spotify Web API: For playlist and track data
+- Reccobeats API: For advanced audio feature analysis
+- Spotipy: Python library for Spotify Web API
+- scikit-learn: Machine learning clustering algorithms
 
-```python
-max_clusters = 20        # Maximum number of playlists to test
-bound = 0.1             # Feature similarity threshold (0.0-1.0)
-```
-
-## Privacy & Data
-
-- All processing happens locally on your machine
-- Playlist names and data are only sent to Spotify API
-- Audio features are fetched from Reccobeats API
-- No data is stored or shared with third parties
-- Created playlists are private by default
-
-## Credits
-
-- **Spotify Web API**: For playlist and track data
-- **Reccobeats API**: For advanced audio feature analysis
-- **Spotipy**: Python library for Spotify Web API
-- **scikit-learn**: Machine learning clustering algorithms
-
-## License
-
-This project is for educational and personal use. Please respect Spotify's and Reccobeats' Terms of Service.
-
-## Contributing
-
-Found a bug? Have a feature suggestion? Feel free to:
-- Open an issue
-- Submit a pull request
-- Share your experience!
-
-## Tips for Best Results
-
-1. **Playlist Size**: Works best with 50-500 tracks
-2. **Diverse Music**: More varied playlists create better clusters
-3. **Custom Numbers**: Experiment with different cluster counts
-4. **Regular Updates**: Re-run periodically as your music taste evolves
-5. **Combine & Refine**: Merge similar playlists or re-cluster subsets
 
 ---
 
